@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ordem de Serviço PolyCell</title>
+
+  <!-- Tailwind via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- CSS extra -->
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- jsPDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+  <!-- QRCode generator -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-6">
+
+  <div class="max-w-5xl mx-auto bg-white shadow-md rounded-lg p-6">
+    <h1 class="text-2xl font-bold mb-4 text-gray-800">Ordem de Serviço - PolyCell</h1>
+
+    <form id="osForm" class="space-y-4" onsubmit="return false;">
+
+      <!-- Dados do Cliente -->
+      <div>
+        <h2 class="font-semibold mb-2 text-gray-700">Dados do Cliente</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <input id="nomeCliente" type="text" placeholder="Nome" class="p-2 border rounded md:col-span-2"/>
+          <input id="telefoneCliente" type="tel" placeholder="Telefone" class="p-2 border rounded"/>
+          <input id="emailCliente" type="email" placeholder="Email" class="p-2 border rounded md:col-span-3"/>
+        </div>
+      </div>
+
+      <!-- Informações do Aparelho -->
+      <div>
+        <h2 class="font-semibold mb-2 text-gray-700">Informações do Aparelho</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <select id="marca" class="p-2 border rounded">
+            <option value="">Marca</option>
+            <option>Apple</option><option>Samsung</option><option>Xiaomi</option>
+            <option>Motorola</option><option>LG</option><option>Huawei</option>
+            <option>OnePlus</option><option>Sony</option><option>Nokia</option>
+            <option>Realme</option><option>Oppo</option><option>Vivo</option>
+            <option>Asus</option><option>Google Pixel</option><option>Outros</option>
+          </select>
+          <input id="modelo" type="text" placeholder="Modelo" class="p-2 border rounded"/>
+          <input id="imei" type="text" placeholder="IMEI" class="p-2 border rounded"/>
+        </div>
+        <textarea id="problema" placeholder="Problema relatado" class="w-full p-2 border rounded mt-3" rows="3"></textarea>
+      </div>
+
+      <!-- Datas, Garantia e ID -->
+      <div>
+        <h2 class="font-semibold mb-2 text-gray-700">Datas, Garantia e ID</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-gray-600">Data de entrada</label>
+            <input id="dataEntrada" type="date" class="p-2 border rounded w-full"/>
+          </div>
+          <div>
+            <label class="block text-gray-600">Data de saída prevista</label>
+            <input id="dataSaida" type="date" class="p-2 border rounded w-full"/>
+          </div>
+          <div>
+            <label class="block text-gray-600">Garantia</label>
+            <select id="garantia" class="p-2 border rounded w-full">
+              <option value="">Selecione</option>
+              <option>30 dias</option><option>60 dias</option>
+              <option>90 dias</option><option>180 dias</option><option>1 ano</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-gray-600">ID da OS</label>
+            <input id="idOs" type="text" class="p-2 border rounded w-full" placeholder="Gerado ao criar PDF" readonly/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Serviços -->
+      <div>
+        <h2 class="font-semibold mb-2 text-gray-700">Serviços / Peças</h2>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+          <input id="servicoNome" type="text" placeholder="Serviço / Peça" class="p-2 border rounded md:col-span-2"/>
+          <input id="servicoDesc" type="text" placeholder="Descrição (opcional)" class="p-2 border rounded"/>
+          <input id="servicoValor" type="number" placeholder="Valor (R$)" class="p-2 border rounded"/>
+        </div>
+        <div class="flex gap-2 mb-4">
+          <button id="btnAddServico" class="bg-gray-700 hover:bg-gray-800 text-white py-2 px-3 rounded">Adicionar</button>
+          <button id="btnLimparServicos" class="bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-3 rounded">Limpar</button>
+        </div>
+
+        <div class="overflow-auto max-h-40 border rounded p-2 bg-gray-50">
+          <table id="tabelaServicos" class="min-w-full text-sm">
+            <thead class="bg-gray-200">
+              <tr>
+                <th class="px-2 py-1 text-left">Serviço</th>
+                <th class="px-2 py-1 text-left">Descrição</th>
+                <th class="px-2 py-1 text-left">Valor (R$)</th>
+                <th class="px-2 py-1">Ação</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Botões -->
+      <div class="flex gap-3">
+        <button id="btnGerar" type="button" class="bg-gray-800 hover:bg-gray-900 text-white font-bold py-2 px-4 rounded">Gerar PDF Avançado</button>
+        <button id="btnLimpar" type="button" onclick="document.getElementById('osForm').reset(); clearServicos();" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded">Limpar formulário</button>
+      </div>
+    </form>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
+

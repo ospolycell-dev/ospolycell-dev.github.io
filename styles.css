@@ -1,0 +1,16 @@
+/* Melhorias visuais simples (Tailwind lida com o resto) */
+
+/* preview logo */
+#logoPreview.hidden { display: none; }
+
+/* tabela serviços */
+#tabelaServicos th, #tabelaServicos td {
+  border-bottom: 1px solid #e5e7eb;
+  padding: 6px;
+}
+
+/* responsividade extra */
+@media (max-width: 600px) {
+  #logoPreview { max-height: 50px; }
+}
+
